@@ -6,23 +6,17 @@
 
 ## 构建与检查
 
-前置：**Node.js 18+**。不需要联网，不需要 Minecraft，不需要装任何依赖（零 npm 包）。
+使用 Node.js 18 或更新版本，在仓库根目录运行以下命令。静态检查会检查函数引用，打包检查会比较现有文件与预期结果。
 
-```
-# ① 改包 —— 本体就是源码，直接改 mcfunction
-#    改 doom.ui/data/doom.ui/function/**（改完 /reload 或换包即生效，没有"重新生成"这一步）
-
-# ② 静态门 
+```sh
 node src/tools/check_static.mjs
-#    期望：0 error, 1 warning（那 1 条 warning 是引用外部命名空间 doom.schedule，属依赖，不算错）
-
-# ③ 打包发行物（zip 内顶层目录 = doom.ui/）
-node src/tools/make_dist.mjs
-#    产出 dist/ 下三份变体 zip 与 dist/SHA256SUMS.txt，并打印各自 sha256
+node src/tools/check_leak.mjs
+node src/tools/make_dist.mjs --check
 ```
 
-**装配进存档**：把 `doom.ui/` 整个复制到 `<存档>/datapacks/`（服务器 `world/datapacks/`）→ 进游戏 `/reload`。
-别忘了依赖 **doom.schedule v2+** 也要放进去。
+只有需要重新生成压缩包时，才运行 `node src/tools/make_dist.mjs`。输出包含三个版本的压缩包和 `dist/SHA256SUMS.txt`。解压后，部分目录名带游戏版本后缀。请检查目录中是否直接包含 `pack.mcmeta`。
+
+测试显示效果时，把对应版本的 UI 包和 `doom.schedule` 一起放入测试世界，执行 `/reload`。需要验证淡出时，请观察提示消失的时间。
 
 ## 目录说明
 
