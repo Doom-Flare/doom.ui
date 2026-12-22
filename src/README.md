@@ -1,22 +1,10 @@
-# 这是什么
-English: `src/README.en.md`
+# doom.ui 构建说明
 
-**本仓库的「可执行的部分」**：三道能切跑的门 + 确定性打包脚本。
+动作栏、倒计时和其他显示逻辑直接写在 [函数目录](../doom.ui/data/doom.ui/function/) 中。本目录提供静态检查和打包工具。修改主版本后，还要核对其他版本目录下的同名函数。
 
-⚠️ 先说一件容易误会的事：**本包没有生成器**。`doom.ui/` 里那些 mcfunction 就是**手写的源码本身**，
-不是从别处生成出来的 —— 所以这里**没有** `gen_*.mjs` 那一套。
+[安装成品](../README.md) · [English](README.en.md)
 
-| 位置 | 是什么 | 给谁 |
-|---|---|---|
-| [`../dist/`](../dist) | **成品**：三份变体 zip + `SHA256SUMS.txt` | 只想装进存档玩的玩家 —— **你多半只要这个** |
-| [`../doom.ui/`](../doom.ui/data/doom.ui/function) | **数据包本体（就是源码）**：每个 mcfunction 都能直接点开看 | 想知道"它到底怎么写的"、想自己改的人 |
-| `src/`（本目录） | **门与打包**：静态门 / 结构门 / 打包脚本 | 想改包后自证没写坏、想自己发一版的人 |
-
-**只玩的话不用碰这个目录**：直接下 `dist/` 的 zip。
-
----
-
-## 三步构建
+## 构建与检查
 
 前置：**Node.js 18+**。不需要联网，不需要 Minecraft，不需要装任何依赖（零 npm 包）。
 
@@ -24,7 +12,7 @@ English: `src/README.en.md`
 # ① 改包 —— 本体就是源码，直接改 mcfunction
 #    改 doom.ui/data/doom.ui/function/**（改完 /reload 或换包即生效，没有"重新生成"这一步）
 
-# ② 静态门 —— 这一步就是"我改的东西没写坏"的答案
+# ② 静态门 
 node src/tools/check_static.mjs
 #    期望：0 error, 1 warning（那 1 条 warning 是引用外部命名空间 doom.schedule，属依赖，不算错）
 
@@ -36,7 +24,7 @@ node src/tools/make_dist.mjs
 **装配进存档**：把 `doom.ui/` 整个复制到 `<存档>/datapacks/`（服务器 `world/datapacks/`）→ 进游戏 `/reload`。
 别忘了依赖 **doom.schedule v2+** 也要放进去。
 
-## 目录里有什么
+## 目录说明
 
 | 路径 | 内容 |
 |---|---|
@@ -44,7 +32,7 @@ node src/tools/make_dist.mjs
 | `tools/check_leak.mjs` | **结构门**：① 泄漏扫描（本机绝对路径 / 开发物标识 / 第三方素材标识）② 顶层白名单（只允许 README · LICENSE · CHANGELOG · dist/ · docs/ · src/ · .github/ · doom.ui/） |
 | `tools/make_dist.mjs` | **打包**：自己写 zip、时间戳钉死在 1980-01-01、条目排序钉死 ⇒ **同样的输入必然打出同样的字节**。`--check` 模式只比对不写盘 |
 
-## 哪些能直接跑、哪些不能（实测）
+## 运行条件
 
 下表的"能直接跑"是在**一个干净的克隆**里跑过的（Node 18+，除本目录外没有任何额外文件）：
 
@@ -61,7 +49,7 @@ node src/tools/make_dist.mjs
 | 压测脚本（`stress_ui_concurrency.mjs` / `stress_ui_extreme.mjs` / `stress_ui_profile.mjs`）（同上） | 要 Carpet 假玩家或多台机器人；产出的是 [CHANGELOG](../CHANGELOG.md) 里那张并发阶梯表 |
 | `/reload` 的加载期门 | 静态门查不出"加载期才炸"的那一类；`check_static` 覆盖的是已知会炸的写法，不是全部 |
 
-## 已知差异（诚实清单）
+## 已知差异
 
 - **`dist/` 的 zip 与 `doom.ui/` 逐字节一致（0 差异）** —— 这条不是承诺，是**跑出来的**：
   `node src/tools/make_dist.mjs --check` 会现场重打一次再逐字节比。CI 也跑这条。

@@ -3,7 +3,7 @@ English: `docs/02-用法与API.en.md`
 
 ## 调用约定
 
-所有 API 都走宏参数：`/function doom.ui:<api> {with:{…}}`。
+带参数的显示函数使用 `/function doom.ui:api/actionbar {with:{…}}` 这样的调用形式。动作栏每 5 刻更新一次，倒计时每 20 刻更新一次。连续提交后，两处文字可能在不同时间刷新。
 
 - `targets` 默认 `@s`（谁执行就发给谁）；要给所有人就写 `"@a"`。
 - 文本一律是文本组件（list 形态最稳）：`[{"text":"你好","color":"gold"}]`。
